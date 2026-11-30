@@ -798,7 +798,7 @@
 
           <!-- Image field -->
           <div class="field full">
-            <label>Product Images (Upload Photos or Add Link)</label>
+            <label>Product Media (Upload Images, .mp4 Video, or .html 3D View)</label>
             <div style="background: rgba(255, 253, 240, 0.04); border: 1px solid rgba(204, 169, 117, 0.2); border-radius: 12px; padding: 16px;">
               <!-- Upload First -->
               <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
@@ -809,11 +809,11 @@
                     <polyline points="17 8 12 3 7 8" />
                     <line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  <span>Upload Photos</span>
+                  <span>Upload Photos / Video</span>
                 </label>
-                <input type="file" id="f-image-files" accept="image/*" multiple style="display:none"
+                <input type="file" id="f-image-files" accept="image/*,.jpg,.jpeg,.png,.mp4,.html,.htm,video/mp4" multiple style="display:none"
                   onchange="handleMultipleImageFiles(event)">
-                <span style="font-size:12px; color:var(--lichen);">Upload one or multiple photos from your device</span>
+                <span style="font-size:12px; color:var(--lichen);">Upload .jpg/.png images, .mp4 videos (autoplay), or .html 3D files</span>
               </div>
 
               <!-- Preview Gallery -->
@@ -1226,13 +1226,30 @@
       });
     }
 
-    // ── 3D Viewer Helpers ──
-    function is3dItem(item) {
+    // ── 3D Viewer & Video Helpers ──
+    function isVideoItem(item) {
       if (!item) return false;
-      if (typeof item === 'object' && item.type === '3d') return true;
+      if (typeof item === 'object' && item.type === 'video') return true;
+      var u = (typeof item === 'object' ? (item.url || '') : String(item)).split('?')[0].toLowerCase().trim();
+      var fn = (typeof item === 'object' ? (item.filename || '') : '').toLowerCase().trim();
+      return u.endsWith('.mp4') || u.startsWith('data:video/mp4') || fn.endsWith('.mp4');
+    }
+
+    function is3dItem(item) {
+      if (!item || isVideoItem(item)) return false;
+      if (typeof item === 'object') {
+        if (item.type === '3d') {
+          var u = String(item.url || '').split('?')[0].toLowerCase().trim();
+          var fn = String(item.filename || '').toLowerCase().trim();
+          if (fn && !fn.endsWith('.html') && !fn.endsWith('.htm')) return false;
+          if (u && !u.startsWith('data:text/html') && !u.endsWith('.html') && !u.endsWith('.htm')) return false;
+          return true;
+        }
+        return false;
+      }
       if (typeof item === 'string') {
         var clean = item.split('?')[0].toLowerCase().trim();
-        return clean.endsWith('.html') || clean.endsWith('.htm') || clean.includes('/3d') || clean.includes('model') || clean.startsWith('data:text/html');
+        return clean.endsWith('.html') || clean.endsWith('.htm') || clean.startsWith('data:text/html');
       }
       return false;
     }
@@ -1244,21 +1261,22 @@
     }
 
     function sortImagesWith3DLast() {
-      var normalImgs = currentImages.filter(function(item) { return !is3dItem(item); });
+      var normalMedia = currentImages.filter(function(item) { return !is3dItem(item); });
       var items3d = currentImages.filter(function(item) { return is3dItem(item); });
-      currentImages = normalImgs.concat(items3d);
+      currentImages = normalMedia.concat(items3d);
     }
 
     function renderImageGallery() {
       var container = document.getElementById('multiImgGallery');
       if (!container) return;
       if (!currentImages.length) {
-        container.innerHTML = '<span style="font-size:13px; color:var(--lichen); opacity:0.6; padding:8px;" id="noImgNotice">No images or 3D files added yet. Upload files above or add a link below.</span>';
+        container.innerHTML = '<span style="font-size:13px; color:var(--lichen); opacity:0.6; padding:8px;" id="noImgNotice">No images, videos, or 3D HTML files added yet.</span>';
         return;
       }
 
       container.innerHTML = currentImages.map(function(item, index) {
         var is3d = is3dItem(item);
+        var isVid = isVideoItem(item);
         var url = getItemUrl(item);
 
         if (is3d) {
@@ -1277,12 +1295,29 @@
             + '</div>';
         }
 
+        if (isVid) {
+          return '<div style="position:relative; width:84px; height:74px; border-radius:8px; overflow:hidden; border:1.5px solid rgba(204,169,117,0.45); background:#000; flex-shrink:0;">'
+            + '<video src="' + url + '" autoplay muted loop playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>'
+            + '<span style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.75); color:var(--caramel); font-size:8px; font-weight:700; text-align:center; padding:1px 0; text-transform:uppercase;">MP4 Video</span>'
+            + '<button type="button" onclick="removeImageAt(' + index + ')" style="position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,0.8); color:#fff; border:none; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; line-height:1;" title="Remove video">X</button>'
+            + '</div>';
+        }
+
         return '<div style="position:relative; width:74px; height:74px; border-radius:8px; overflow:hidden; border:1.5px solid ' + (index === 0 ? 'var(--caramel)' : 'rgba(204,169,117,0.3)') + '; background:var(--deep); flex-shrink:0;">'
           + '<img src="' + url + '" alt="Image ' + (index + 1) + '" style="width:100%; height:100%; object-fit:cover; display:block;">'
           + (index === 0 ? '<span style="position:absolute; bottom:0; left:0; right:0; background:var(--caramel); color:var(--ink); font-size:9px; font-weight:700; text-align:center; padding:1px 0; text-transform:uppercase;">Cover</span>' : '')
           + '<button type="button" onclick="removeImageAt(' + index + ')" style="position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,0.75); color:#fff; border:none; cursor:pointer; font-size:11px; display:flex; align-items:center; justify-content:center; line-height:1;" title="Remove image">X</button>'
           + '</div>';
       }).join('');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function(evt) { resolve(evt.target.result); };
+        reader.onerror = function(err) { reject(err); };
+        reader.readAsDataURL(file);
+      });
     }
 
     // ── Handle 3D HTML File Upload from Device ──
@@ -1292,72 +1327,93 @@
 
       var lowerName = file.name.toLowerCase();
       if (!lowerName.endsWith('.html') && !lowerName.endsWith('.htm')) {
-        toast('Please choose an .html or .htm 3D viewer file.');
+        toast('Only .html / .htm files can be uploaded as a 3D file.');
         e.target.value = '';
         return;
       }
 
       toast('Loading 3D HTML file "' + file.name + '"...');
 
-      var reader = new FileReader();
-      reader.onload = function(evt) {
-        var content = evt.target.result;
-        if (content.startsWith('data:')) {
-          if (!content.startsWith('data:text/html')) {
-            content = content.replace(/^data:[^;]*/, 'data:text/html');
-          }
+      try {
+        var content = await readFileAsDataUrl(file);
+        if (content.startsWith('data:') && !content.startsWith('data:text/html')) {
+          content = content.replace(/^data:[^;]*/, 'data:text/html');
         }
-
         currentImages = currentImages.filter(function(x) { return !is3dItem(x); });
         currentImages.push({ type: '3d', url: content, filename: file.name });
-
         sortImagesWith3DLast();
         renderImageGallery();
-        e.target.value = '';
-        toast('3D HTML View "' + file.name + '" attached! Click "Save Product" to upload to database.');
-      };
-
-      reader.onerror = function(err) {
+        toast('3D HTML View "' + file.name + '" attached! Click "Save Product" to upload.');
+      } catch (err) {
         console.error('3D HTML file read error:', err);
         toast('Failed to read the file from device.');
-        e.target.value = '';
-      };
-
-      reader.readAsDataURL(file);
+      }
+      e.target.value = '';
     }
 
     async function handleMultipleImageFiles(e) {
       var files = Array.from(e.target.files || []);
       if (!files.length) return;
-      toast('Optimizing and loading ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '...');
+      toast('Processing ' + files.length + ' file' + (files.length > 1 ? 's' : '') + '...');
 
+      var imgCount = 0, vidCount = 0, htmlCount = 0;
       for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var lowerName = (file.name || '').toLowerCase();
         try {
-          var compressed = await compressImageFile(files[i], 960, 0.8);
-          if (compressed) {
-            currentImages.push(compressed);
+          if (lowerName.endsWith('.html') || lowerName.endsWith('.htm')) {
+            var htmlContent = await readFileAsDataUrl(file);
+            if (htmlContent.startsWith('data:') && !htmlContent.startsWith('data:text/html')) {
+              htmlContent = htmlContent.replace(/^data:[^;]*/, 'data:text/html');
+            }
+            currentImages = currentImages.filter(function(x) { return !is3dItem(x); });
+            currentImages.push({ type: '3d', url: htmlContent, filename: file.name });
+            htmlCount++;
+          } else if (lowerName.endsWith('.mp4') || file.type === 'video/mp4') {
+            var vidUrl = await readFileAsDataUrl(file);
+            if (vidUrl.startsWith('data:') && !vidUrl.startsWith('data:video/mp4')) {
+              vidUrl = vidUrl.replace(/^data:[^;]*/, 'data:video/mp4');
+            }
+            currentImages.push({ type: 'video', url: vidUrl, filename: file.name });
+            vidCount++;
+          } else {
+            var compressed = await compressImageFile(file, 960, 0.8);
+            if (compressed) {
+              currentImages.push(compressed);
+              imgCount++;
+            }
           }
         } catch (err) {
-          console.error('Image compression failed:', err);
+          console.error('Media file processing failed:', err);
         }
       }
       sortImagesWith3DLast();
       renderImageGallery();
       e.target.value = '';
-      toast(files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added!');
+      var parts = [];
+      if (imgCount) parts.push(imgCount + ' image' + (imgCount > 1 ? 's' : ''));
+      if (vidCount) parts.push(vidCount + ' video' + (vidCount > 1 ? 's' : ''));
+      if (htmlCount) parts.push(htmlCount + ' 3D HTML');
+      toast((parts.join(', ') || 'Files') + ' added!');
     }
 
     function addImageFromUrl(force3d) {
       force3d = force3d || false;
       var input = document.getElementById('f-image-url');
       var url = input ? input.value.trim() : '';
-      if (!url) { toast('Please enter an image URL or 3D HTML file path'); return; }
+      if (!url) { toast('Please enter an image, .mp4 video, or .html 3D URL'); return; }
 
-      var is3d = force3d || is3dItem(url);
-      if (is3d) {
+      var clean = url.split('?')[0].toLowerCase().trim();
+      var isHtml = clean.endsWith('.html') || clean.endsWith('.htm') || clean.startsWith('data:text/html');
+      var isVid = clean.endsWith('.mp4') || clean.startsWith('data:video/mp4');
+
+      if (isHtml || (force3d && isHtml)) {
         currentImages = currentImages.filter(function(x) { return !is3dItem(x); });
         currentImages.push({ type: '3d', url: url });
         toast('3D HTML View added as the Last Slide!');
+      } else if (isVid) {
+        currentImages.push({ type: 'video', url: url });
+        toast('MP4 Video added!');
       } else {
         currentImages.push(url);
         toast('Image link added');
@@ -1395,7 +1451,7 @@
       sortImagesWith3DLast();
       var item3d = currentImages.find(function(x) { return is3dItem(x); });
       var model3dUrl = item3d ? getItemUrl(item3d) : '';
-      var coverItem = currentImages.find(function(x) { return !is3dItem(x); }) || currentImages[0];
+      var coverItem = currentImages.find(function(x) { return !is3dItem(x) && !isVideoItem(x); }) || currentImages.find(function(x) { return !is3dItem(x); }) || currentImages[0];
       var coverImg = coverItem ? getItemUrl(coverItem) : '';
 
       return {
@@ -1560,7 +1616,9 @@
       }
 
       grid.innerHTML = products.map(function(p) {
-        var coverImg = (p.images && p.images[0]) || p.image || '';
+        var firstNon3d = (p.images && p.images.find(function(x) { return !is3dItem(x) && !isVideoItem(x); })) || (p.images && p.images[0]) || p.image || '';
+        var coverImg = getItemUrl(firstNon3d);
+        var coverIsVid = isVideoItem(firstNon3d);
         var imgCount = (p.images && p.images.length) || (p.image ? 1 : 0);
         var code = p.code || ('VL-' + (p.id ? String(p.id).slice(-4) : '101'));
         var safeName = (p.name || 'Untitled').replace(/'/g, "\\'");
@@ -1570,7 +1628,7 @@
           + '<div class="stock-dot ' + (p.inStock !== false ? '' : 'out') + '" title="' + (p.inStock !== false ? 'In Stock (Live)' : 'Out of Stock') + '"></div>'
           + '<div class="prod-card-top">'
             + '<div class="prod-thumb">'
-              + (coverImg ? '<img src="' + coverImg + '" alt="' + (p.name || '') + '" style="width:100%;height:100%;object-fit:cover;">' : '<svg width="28" height="28" viewBox="0 0 24 24" fill="' + (p.color || '#CCA975') + '" opacity=".8"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M5 10V7a7 7 0 0114 0v3" fill="none" stroke="' + (p.color || '#CCA975') + '" stroke-width="1.5"/></svg>')
+              + (coverImg ? (coverIsVid ? '<video src="' + coverImg + '" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;"></video>' : '<img src="' + coverImg + '" alt="' + (p.name || '') + '" style="width:100%;height:100%;object-fit:cover;">') : '<svg width="28" height="28" viewBox="0 0 24 24" fill="' + (p.color || '#CCA975') + '" opacity=".8"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M5 10V7a7 7 0 0114 0v3" fill="none" stroke="' + (p.color || '#CCA975') + '" stroke-width="1.5"/></svg>')
             + '</div>'
             + '<div class="prod-info">'
               + '<div style="font-size:11px;font-weight:600;letter-spacing:1px;color:var(--caramel);">CODE: ' + code + '</div>'

@@ -1880,10 +1880,14 @@
 
     // ---- Product Visual SVG Generator (1:1 Ratio) ----
     function renderProductVisual(p, idx) {
-      const cover = p.image || (p.images && p.images.find(x => !is3dItem(x)) ? getItemUrl(p.images.find(x => !is3dItem(x))) : '');
+      const coverItem = p.image || (p.images && (p.images.find(x => !is3dItem(x) && !isVideoItem(x)) || p.images.find(x => !is3dItem(x)))) || '';
+      const cover = getItemUrl(coverItem);
       if (cover) {
+        const mediaHtml = isVideoItem(coverItem)
+          ? `<video src="${cover}" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;"></video>`
+          : `<img src="${cover}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
         return `<div style="width:100%;aspect-ratio:1/1;overflow:hidden;background:#181910;display:flex;align-items:center;justify-content:center;">
-      <img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;display:block;">
+      ${mediaHtml}
     </div>`;
       }
       const c = p.color || '#CCA975';
@@ -2045,12 +2049,29 @@
     });
 
     // ---- 3D Viewer & Media Helpers ----
-    function is3dItem(item) {
+    function isVideoItem(item) {
       if (!item) return false;
-      if (typeof item === 'object' && item.type === '3d') return true;
+      if (typeof item === 'object' && item.type === 'video') return true;
+      const u = (typeof item === 'object' ? (item.url || '') : String(item)).split('?')[0].toLowerCase().trim();
+      const fn = (typeof item === 'object' ? (item.filename || '') : '').toLowerCase().trim();
+      return u.endsWith('.mp4') || u.startsWith('data:video/mp4') || fn.endsWith('.mp4');
+    }
+
+    function is3dItem(item) {
+      if (!item || isVideoItem(item)) return false;
+      if (typeof item === 'object') {
+        if (item.type === '3d') {
+          const u = String(item.url || '').split('?')[0].toLowerCase().trim();
+          const fn = String(item.filename || '').toLowerCase().trim();
+          if (fn && !fn.endsWith('.html') && !fn.endsWith('.htm')) return false;
+          if (u && !u.startsWith('data:text/html') && !u.endsWith('.html') && !u.endsWith('.htm')) return false;
+          return true;
+        }
+        return false;
+      }
       if (typeof item === 'string') {
         const clean = item.split('?')[0].toLowerCase().trim();
-        return clean.endsWith('.html') || clean.endsWith('.htm') || clean.includes('/3d') || clean.includes('model') || clean.startsWith('data:text/html');
+        return clean.endsWith('.html') || clean.endsWith('.htm') || clean.startsWith('data:text/html');
       }
       return false;
     }
@@ -2094,12 +2115,15 @@
 
       const currentSlide = modalCurrentImageList[modalCurrentImageIdx];
       const is3d = is3dItem(currentSlide);
+      const isVid = isVideoItem(currentSlide);
       const currentSrc = getItemUrl(currentSlide);
 
       if (counterEl && modalCurrentImageList.length > 1) {
         counterEl.textContent = is3d
           ? `${modalCurrentImageIdx + 1} / ${modalCurrentImageList.length} (3D View)`
-          : `${modalCurrentImageIdx + 1} / ${modalCurrentImageList.length}`;
+          : isVid
+            ? `${modalCurrentImageIdx + 1} / ${modalCurrentImageList.length} (Video)`
+            : `${modalCurrentImageIdx + 1} / ${modalCurrentImageList.length}`;
       }
 
       if (imgEl) {
@@ -2115,6 +2139,8 @@
               </button>
             </div>
           `;
+        } else if (isVid) {
+          imgEl.innerHTML = `<video src="${currentSrc}" autoplay muted loop playsinline controls style="width:100%; height:100%; object-fit:cover; display:block; background:#000;"></video>`;
         } else {
           imgEl.innerHTML = `<img src="${currentSrc}" alt="Product Image" style="width:100%; height:100%; object-fit:cover; display:block;">`;
         }
@@ -2124,6 +2150,7 @@
         thumbsEl.style.display = 'flex';
         thumbsEl.innerHTML = modalCurrentImageList.map((item, idx) => {
           const itemIs3d = is3dItem(item);
+          const itemIsVid = isVideoItem(item);
           const itemSrc = getItemUrl(item);
           const isActive = idx === modalCurrentImageIdx;
 
@@ -2132,6 +2159,15 @@
               <div onclick="setModalImageIndex(${idx})" style="width:52px; height:52px; border-radius:6px; overflow:hidden; cursor:pointer; flex-shrink:0; border:2px solid ${isActive ? 'var(--caramel)' : 'rgba(255,253,240,0.15)'}; opacity:${isActive ? 1 : 0.7}; background:#1e2014; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:all .2s;" title="3D View (Last Slide)">
                 <span style="font-size:16px;">🧊</span>
                 <span style="font-size:8px; font-weight:700; color:var(--caramel); letter-spacing:0.5px;">3D VIEW</span>
+              </div>
+            `;
+          }
+
+          if (itemIsVid) {
+            return `
+              <div onclick="setModalImageIndex(${idx})" style="position:relative; width:52px; height:52px; border-radius:6px; overflow:hidden; cursor:pointer; flex-shrink:0; border:2px solid ${isActive ? 'var(--caramel)' : 'rgba(255,253,240,0.15)'}; opacity:${isActive ? 1 : 0.75}; background:#000; transition:all .2s;" title="Video">
+                <video src="${itemSrc}" muted playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+                <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); color:#fff; font-size:14px;">▶</span>
               </div>
             `;
           }
