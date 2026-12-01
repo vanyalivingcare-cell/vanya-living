@@ -74,10 +74,8 @@ window.VANYA_FIREBASE_CONFIG = {
             data.id = doc.id;
             list.push(data);
           });
-          if (list.length > 0) {
-            saveLocalProducts(list);
-            return list;
-          }
+          saveLocalProducts(list);
+          return list;
         } catch (e) {
           console.error('[VanyaDB] Firestore fetch error:', e);
         }
@@ -89,47 +87,48 @@ window.VANYA_FIREBASE_CONFIG = {
     async saveProduct(prod) {
       const id = String(prod.id || ('VL-' + Date.now()));
       prod.id = id;
+      const cleanProd = JSON.parse(JSON.stringify(prod));
 
-      // 1. Save to Cloud Firestore
-      if (!isFirestoreReady) initFirebase();
-      if (isFirestoreReady && db) {
-        try {
-          await db.collection('products').doc(id).set(prod, { merge: true });
-          console.log('[VanyaDB] Successfully saved product to Firestore:', id);
-        } catch (e) {
-          console.error('[VanyaDB] Firestore save error:', e);
-        }
-      }
-
-      // 2. Update local storage & memory
+      // 1. Update local storage & memory first
       let local = getLocalProducts();
       const existingIdx = local.findIndex(p => String(p.id) === id);
       if (existingIdx >= 0) {
-        local[existingIdx] = prod;
+        local[existingIdx] = cleanProd;
       } else {
-        local.unshift(prod);
+        local.unshift(cleanProd);
       }
       saveLocalProducts(local);
-      return prod;
+
+      // 2. Save to Cloud Firestore
+      if (!isFirestoreReady) initFirebase();
+      if (isFirestoreReady && db) {
+        try {
+          await db.collection('products').doc(id).set(cleanProd, { merge: true });
+          console.log('[VanyaDB] Successfully saved product to Firestore:', id);
+        } catch (e) {
+          console.error('[VanyaDB] Firestore save error:', e);
+          throw e;
+        }
+      }
+      return cleanProd;
     },
 
     // Batch save products (e.g. sample seeder or multiple items)
     async setProducts(arr) {
-      saveLocalProducts(arr);
+      const cleanArr = JSON.parse(JSON.stringify(arr || []));
+      saveLocalProducts(cleanArr);
       if (!isFirestoreReady) initFirebase();
       if (isFirestoreReady && db) {
-        try {
-          const batch = db.batch();
-          arr.forEach(p => {
-            const id = String(p.id || Date.now());
-            p.id = id;
-            batch.set(db.collection('products').doc(id), p, { merge: true });
-          });
-          await batch.commit();
-          console.log('[VanyaDB] All products batch-synced to Cloud Firestore.');
-        } catch (e) {
-          console.error('[VanyaDB] Firestore batch sync error:', e);
+        for (const p of cleanArr) {
+          const id = String(p.id || Date.now());
+          p.id = id;
+          try {
+            await db.collection('products').doc(id).set(p, { merge: true });
+          } catch (e) {
+            console.error('[VanyaDB] Firestore doc sync error for', id, e);
+          }
         }
+        console.log('[VanyaDB] All products synced to Cloud Firestore.');
       }
       return true;
     },
@@ -137,6 +136,9 @@ window.VANYA_FIREBASE_CONFIG = {
     // Delete a product from Cloud Firestore
     async deleteProduct(id) {
       id = String(id);
+      let local = getLocalProducts().filter(p => String(p.id) !== id);
+      saveLocalProducts(local);
+
       if (!isFirestoreReady) initFirebase();
       if (isFirestoreReady && db) {
         try {
@@ -144,11 +146,10 @@ window.VANYA_FIREBASE_CONFIG = {
           console.log('[VanyaDB] Deleted product from Firestore:', id);
         } catch (e) {
           console.error('[VanyaDB] Firestore delete error:', e);
+          throw e;
         }
       }
-
-      let local = getLocalProducts().filter(p => String(p.id) !== id);
-      saveLocalProducts(local);
+      return true;
     },
 
     // Real-time synchronization subscription
@@ -162,10 +163,8 @@ window.VANYA_FIREBASE_CONFIG = {
             data.id = doc.id;
             list.push(data);
           });
-          if (list.length > 0) {
-            saveLocalProducts(list);
-            if (typeof onChange === 'function') onChange(list);
-          }
+          saveLocalProducts(list);
+          if (typeof onChange === 'function') onChange(list);
         }, err => {
           console.warn('[VanyaDB] Snapshot error:', err);
         });

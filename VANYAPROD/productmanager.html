@@ -1471,8 +1471,7 @@
         model3d: model3dUrl,
         description: descEl ? descEl.value.trim() : '',
         care: careEl ? careEl.value.trim() : '',
-        inStock: stockEl ? stockEl.checked : true,
-        createdAt: editingId ? undefined : new Date().toISOString()
+        inStock: stockEl ? stockEl.checked : true
       };
     }
 
@@ -1533,7 +1532,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function saveProduct() {
+    async function saveProduct() {
       var nameInput = document.getElementById('f-name');
       var priceInput = document.getElementById('f-price');
       var name = nameInput ? nameInput.value.trim() : '';
@@ -1568,25 +1567,41 @@
       }
 
       var products = getProducts();
+      var wasEditing = !!editingId;
 
       if (editingId) {
         var idx = products.findIndex(function(p) { return String(p.id) === String(editingId); });
         if (idx !== -1) {
-          data.createdAt = products[idx].createdAt;
+          data.createdAt = products[idx].createdAt || new Date().toISOString();
           products[idx] = data;
         } else {
+          data.createdAt = new Date().toISOString();
           products.unshift(data);
         }
       } else {
+        data.createdAt = new Date().toISOString();
         products.unshift(data);
       }
 
-      var saved = setProducts(products);
-      if (saved) {
-        toast(editingId ? 'Product updated! Changes live on index.html' : 'Product added! Changes live on index.html');
+      window.vl_products = products;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(products)); } catch (e) {}
+
+      var sb = document.getElementById('saveBtn');
+      if (sb) sb.disabled = true;
+      try {
+        if (window.vanyaDB && typeof window.vanyaDB.saveProduct === 'function') {
+          await window.vanyaDB.saveProduct(data);
+        }
+        toast(wasEditing ? 'Product updated & saved to database!' : 'Product added & saved to database!');
         resetForm();
         renderProducts();
+        populateSoProductSelect();
         goSeg('dashboard');
+      } catch (err) {
+        console.error('Database save error:', err);
+        alert('Could not save to cloud database: ' + (err && err.message ? err.message : err) + '\n(Note: large videos/files over 1 MB should be added as links.)');
+      } finally {
+        if (sb) sb.disabled = false;
       }
     }
 
@@ -1685,13 +1700,24 @@
       pendingDeleteId = null;
       document.getElementById('confirmModal').classList.remove('open');
     }
-    document.getElementById('confirmYes').onclick = function() {
+    document.getElementById('confirmYes').onclick = async function() {
       if (!pendingDeleteId) return;
-      var products = getProducts().filter(function(p) { return p.id !== pendingDeleteId; });
-      setProducts(products);
+      var delId = String(pendingDeleteId);
       closeConfirm();
+      var products = getProducts().filter(function(p) { return String(p.id) !== delId; });
+      window.vl_products = products;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(products)); } catch (e) {}
       renderProducts();
-      toast('Product deleted from storefront');
+      populateSoProductSelect();
+      try {
+        if (window.vanyaDB && typeof window.vanyaDB.deleteProduct === 'function') {
+          await window.vanyaDB.deleteProduct(delId);
+        }
+        toast('Product deleted from database & storefront');
+      } catch (err) {
+        console.error('Delete error:', err);
+        toast('Failed to delete from database: ' + (err && err.message ? err.message : err));
+      }
     };
 
     // ── Close modals on overlay click / Escape ──
@@ -2306,14 +2332,14 @@
 
     if (window.vanyaDB) {
       window.vanyaDB.getProducts().then(function(prods) {
-        if (prods && prods.length > 0) {
+        if (Array.isArray(prods)) {
           window.vl_products = prods;
           renderProducts();
           populateSoProductSelect();
         }
-      });
+      }).catch(function(err) { console.error('Initial fetch error:', err); });
       window.vanyaDB.subscribe(function(prods) {
-        if (prods && prods.length > 0) {
+        if (Array.isArray(prods)) {
           window.vl_products = prods;
           renderProducts();
           populateSoProductSelect();
