@@ -965,6 +965,10 @@
       color: var(--lichen)
     }
 
+    .modal-meta-item.full {
+      grid-column: 1 / -1
+    }
+
     .modal-meta-item strong {
       display: block;
       color: var(--cream);
@@ -2377,12 +2381,12 @@
       const metaItems = [];
       if (p.dimensions) metaItems.push({ label: 'Dimensions (cm)', val: p.dimensions });
       if (p.weight) metaItems.push({ label: 'Weight', val: p.weight + ' kg' });
-      if (p.care) metaItems.push({ label: 'Care', val: p.care });
+      if (p.care) metaItems.push({ label: 'Care', val: p.care, full: true });
 
       const metaEl = document.getElementById('modalMeta');
       if (metaEl) {
         metaEl.innerHTML = metaItems.map(m =>
-          `<div class="modal-meta-item">${m.label}<strong>${m.val}</strong></div>`
+          `<div class="modal-meta-item${m.full ? ' full' : ''}">${m.label}<strong>${m.val}</strong></div>`
         ).join('');
       }
 
