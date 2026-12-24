@@ -1562,47 +1562,50 @@
       <button onclick="document.getElementById('privacyModal').classList.remove('open')"
         style="position:sticky;top:0;float:right;margin:-16px -12px 0 0;background:var(--card-bg,#1e2017);border:1px solid rgba(204,169,117,0.3);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--cream);z-index:10;display:flex;align-items:center;justify-content:center;" aria-label="Close">&#x2715;</button>
       <h2 style="font:400 28px/1.2 var(--serif);margin:0 0 4px;color:var(--cream);">Privacy Policy</h2>
-      <p style="font:12px var(--sans);color:var(--lichen);margin:0 0 24px;">Effective Date: November 15, 2026 &nbsp;|&nbsp; Last Updated: November 15, 2026</p>
+      <p style="font:12px var(--sans);color:var(--lichen);margin:0 0 24px;">Effective Date: December 24, 2026 &nbsp;|&nbsp; Last Updated: December 24, 2026</p>
 
       <div style="font:14px/1.8 var(--sans);color:var(--lichen);">
-        <p>At <strong style="color:var(--cream);">Vanya Living</strong> ("we", "our", or "us"), we deeply respect your privacy and are committed to protecting your personal information. Because of how our site is designed, we do not store your customer data, purchase history, or personal records on any remote servers.</p>
+        <p>At <strong style="color:var(--cream);">Vanya Living</strong> ("we", "our", or "us"), we respect your privacy and are committed to protecting your personal information. Our storefront (<code style="color:var(--caramel);">index.html</code> and individual product pages <code style="color:var(--caramel);">product.html</code>) is designed so that your personal order details stay on your device until you choose to send an order directly via WhatsApp.</p>
 
-        <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">1. Information We Do Not Collect or Store</h3>
+        <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">1. Information We Do Not Collect or Store Remotely</h3>
         <p>Unlike traditional e-commerce platforms, Vanya Living operates on a direct-to-messaging model:</p>
         <ul style="margin:8px 0 8px 20px;padding:0;">
-          <li><strong style="color:var(--cream);">No Database Storage:</strong> We do not maintain a customer database, user accounts, or cloud storage of your personal details on our web servers.</li>
-          <li><strong style="color:var(--cream);">No Payment Data Storage:</strong> We do not collect, process, or store credit card numbers, bank details, or financial credentials on our website.</li>
+          <li><strong style="color:var(--cream);">No Customer Database or Accounts:</strong> We do not require user accounts and do not store your customer profile, contact number, delivery address, or purchase history on our remote servers or cloud database.</li>
+          <li><strong style="color:var(--cream);">No Payment Credentials:</strong> We do not collect, process, or store credit/debit card numbers, UPI PINs, or banking credentials on our website.</li>
+          <li><strong style="color:var(--cream);">Cloud Catalog Only:</strong> Our Cloud Firestore database (powered by Google Firebase) is used solely to fetch and display our public product catalog (names, descriptions, prices, images, videos, and 3D views) across the storefront and individual product pages.</li>
         </ul>
 
-        <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">2. Information Handled Locally on Your Device</h3>
-        <p>To make your browsing and shopping experience seamless, your browser utilises local storage mechanisms (localStorage):</p>
+        <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">2. Information Stored Locally on Your Device</h3>
+        <p>To make browsing and checkout convenient across the main storefront and individual product pages, your browser uses <code style="color:var(--caramel);">localStorage</code> strictly on your own device:</p>
         <ul style="margin:8px 0 8px 20px;padding:0;">
-          <li><strong style="color:var(--cream);">Shopping Cart &amp; Preferences:</strong> Items you add to your cart and temporary form details (such as your name and delivery address) are stored strictly on your own device.</li>
-          <li>You maintain full control over this data: clearing your browser cache or clicking "Order" immediately clears your local cart.</li>
+          <li><strong style="color:var(--cream);">Shopping Cart (<code style="color:var(--caramel);">vl_cart_v1</code>):</strong> Items and quantities you add to your cart.</li>
+          <li><strong style="color:var(--cream);">Checkout Convenience (<code style="color:var(--caramel);">vl_customer_info</code>):</strong> Your entered name, 10-digit contact number, and delivery address are saved locally on your browser so you do not have to re-type them on future visits.</li>
+          <li><strong style="color:var(--cream);">Catalog Cache (<code style="color:var(--caramel);">vl_products</code>):</strong> Cached product listings for faster page loading.</li>
+          <li>You remain in full control of this local data and can clear it anytime through your browser settings. Completing an order automatically clears your local cart.</li>
         </ul>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">3. Order Management via WhatsApp</h3>
         <ul style="margin:8px 0 8px 20px;padding:0;">
-          <li><strong style="color:var(--cream);">How Orders Work:</strong> When you complete your cart or use the "Buy Now" feature, the site generates an itemised order summary containing your name, delivery address, and selected products.</li>
-          <li><strong style="color:var(--cream);">Transmission:</strong> This information is sent directly via WhatsApp (wa.me/919982998476) to our business communication line.</li>
-          <li><strong style="color:var(--cream);">WhatsApp's Privacy:</strong> Once sent, handling of your chat data is governed by <a href="https://www.whatsapp.com/legal/privacy-policy" target="_blank" style="color:var(--caramel);">WhatsApp's Privacy Policy</a>. We use these chats solely to fulfil your delivery and provide customer support.</li>
+          <li><strong style="color:var(--cream);">Order Summary &amp; Order Number:</strong> When you check out from your cart or click "Buy Now" on any product page, the site formats an itemised message containing your name, 10-digit contact number, delivery address, selected products, and a generated Order No. (combining your contact number and order timestamp).</li>
+          <li><strong style="color:var(--cream);">Direct Transmission:</strong> This message is sent directly by you through WhatsApp (<a href="https://wa.me/919982998476" target="_blank" style="color:var(--caramel);">wa.me/919982998476</a>) to our business communication line.</li>
+          <li><strong style="color:var(--cream);">WhatsApp's Privacy:</strong> Once sent, handling of your chat data is governed by <a href="https://www.whatsapp.com/legal/privacy-policy" target="_blank" style="color:var(--caramel);">WhatsApp's Privacy Policy</a>. We use these chats solely to confirm availability, fulfil your delivery, and provide customer support.</li>
         </ul>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">4. Communications and Form Submissions</h3>
-        <p>If you reach out through our "Reach Us" section:</p>
+        <p>If you reach out through our "Reach Us" section (Vendor or Inquiry forms):</p>
         <ul style="margin:8px 0 8px 20px;padding:0;">
-          <li>Your input is transmitted via your device's default email client (mailto:vanya.living.care@gmail.com).</li>
-          <li>We use this correspondence exclusively to evaluate your proposal or coordinate partnerships. We do not sell, rent, or distribute your email to third parties.</li>
+          <li>Your message is composed and sent through your device's default email application to <a href="mailto:vanya.living.care@gmail.com" style="color:var(--caramel);">vanya.living.care@gmail.com</a>.</li>
+          <li>We use this correspondence exclusively to respond to your inquiry or coordinate partnerships. We never sell, rent, or distribute your contact details to third parties.</li>
         </ul>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">5. Cookies and Tracking Technologies</h3>
-        <p>Our website does not use advertising trackers, third-party analytics pixels, or behavioural profiling cookies. Local storage is used solely for technical functionality.</p>
+        <p>Our website does not use advertising trackers, third-party analytics pixels, or behavioural profiling cookies. Browser <code style="color:var(--caramel);">localStorage</code> is used solely for cart, product caching, and checkout convenience.</p>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">6. Data Security</h3>
-        <p>Because customer records are handled peer-to-peer through encrypted WhatsApp channels rather than stored on web databases, your exposure to remote data breaches is minimised.</p>
+        <p>Because customer order records are transmitted directly through WhatsApp rather than stored in a remote customer database, exposure of your personal details to server-side customer data breaches is minimised.</p>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">7. Changes to This Privacy Policy</h3>
-        <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated revision date.</p>
+        <p>We may update this Privacy Policy as our website evolves. Any updates will be published in this modal with a revised "Last Updated" date.</p>
 
         <h3 style="font:400 18px var(--serif);color:var(--caramel);margin:20px 0 6px;">8. Contact Us</h3>
         <p>Email: <a href="mailto:vanya.living.care@gmail.com" style="color:var(--caramel);">vanya.living.care@gmail.com</a><br>
