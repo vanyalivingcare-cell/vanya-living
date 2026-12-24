@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Product — Vanya Living</title>
+  <style>
+    @font-face {
+      font-family: 'Felgine';
+      src: local('Felgine Regular'), local('Felgine'),
+        url('fonts/Felgine-Regular.woff2') format('woff2'),
+        url('fonts/Felgine-Regular.woff') format('woff'),
+        url('fonts/Felgine-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --caramel: #CCA975;
+      --olive: #6B6F4E;
+      --cream: #FFFDF0;
+      --deep: #2f3120;
+      --bark: #5c4a2a;
+      --lichen: #d6c9a8;
+      --ink: #2d2e1c;
+      --serif: 'Felgine', 'Georgia', serif;
+      --sans: 'Avenir', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+
+    *, *::before, *::after { box-sizing: inherit; }
+
+    body {
+      margin: 0;
+      background: var(--olive);
+      color: var(--cream);
+      font: 400 16px/1.6 var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px clamp(16px, 4vw, 48px);
+      background: rgba(47, 49, 32, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 253, 240, 0.12);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font: 400 20px var(--serif);
+      letter-spacing: 0.04em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 50px;
+      background: var(--caramel);
+      color: var(--ink);
+      border: none;
+      font: 600 14px var(--sans);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(255, 253, 240, 0.3);
+    }
+
+    .btn.sm {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .cart-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 50px;
+      background: rgba(255, 253, 240, 0.08);
+      border: 1px solid rgba(255, 253, 240, 0.22);
+      color: var(--cream);
+      font: 600 13px var(--sans);
+      cursor: pointer;
+    }
+
+    .cart-badge {
+      background: var(--caramel);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .page-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 32px);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--lichen);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-link:hover { color: var(--caramel); }
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(24px, 4vw, 48px);
+      background: var(--deep);
+      border: 1px solid rgba(255, 253, 240, 0.12);
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 34px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 820px) {
+      .product-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .media-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #181910;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 253, 240, 0.1);
+    }
+
+    .media-stage img,
+    .media-stage video,
+    .media-stage iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border: none;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      border: 1px solid rgba(255, 253, 240, 0.3);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .nav-btn.prev { left: 12px; }
+    .nav-btn.next { right: 12px; }
+
+    .media-counter {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--cream);
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      z-index: 5;
+      display: none;
+    }
+
+    .thumbs-row {
+      display: none;
+      gap: 8px;
+      margin-top: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .prod-category {
+      margin: 0 0 6px;
+      font: 600 12px var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lichen);
+    }
+
+    .prod-title {
+      margin: 0 0 12px;
+      font: 400 clamp(26px, 3.6vw, 38px)/1.18 var(--serif);
+      color: var(--cream);
+    }
+
+    .prod-desc {
+      margin: 0 0 18px;
+      color: var(--lichen);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .prod-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 253, 240, 0.12);
+    }
+
+    .prod-price {
+      font: 600 clamp(26px, 3vw, 32px) var(--sans);
+      color: var(--caramel);
+    }
+
+    .prod-material {
+      font: 14px var(--sans);
+      color: var(--lichen);
+    }
+
+    .prod-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      margin-bottom: 24px;
+    }
+
+    .meta-item {
+      font: 12px var(--sans);
+      color: var(--lichen);
+    }
+
+    .meta-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: var(--cream);
+      font-size: 14px;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .cta-row .btn {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 64px 24px;
+      background: var(--deep);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 253, 240, 0.12);
+    }
+
+    /* Checkout & Cart Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(15, 16, 10, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .dialog-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--deep);
+      border: 1px solid rgba(255, 253, 240, 0.18);
+      border-radius: 18px;
+      padding: 24px;
+      color: var(--cream);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .dialog-card h3 {
+      margin: 0 0 14px;
+      font: 400 24px var(--serif);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--lichen);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 253, 240, 0.2);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--cream);
+      font: 14px var(--sans);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--caramel);
+      color: var(--ink);
+      padding: 10px 20px;
+      border-radius: 50px;
+      font: 600 13px var(--sans);
+      z-index: 100000;
+      opacity: 0;
+      transition: all 0.25s;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Vanya Living" style="height:30px;width:auto;">
+      <span>Vanya Living</span>
+    </a>
+    <div class="top-actions">
+      <a class="btn sm ghost" href="index.html#shop">← All Products</a>
+      <button type="button" class="btn sm ghost" onclick="copyProductLink()">🔗 Share Link</button>
+      <button type="button" class="cart-pill" onclick="openCart()">
+        🛒 Cart <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div id="productRoot">
+      <div class="status-box">
+        <p style="color:var(--lichen); margin:0;">Loading product details…</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fullscreen Lightbox (Desktop + Mobile) -->
+  <div id="fullscreenLightbox" role="dialog" aria-modal="true" aria-label="Fullscreen Image"
+    onclick="if(event.target===this)closeFullscreenMedia()"
+    style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.96); align-items:center; justify-content:center; padding:16px; touch-action:manipulation; user-select:none;">
+    <button type="button" onclick="closeFullscreenMedia()" aria-label="Close fullscreen"
+      style="position:fixed; top:14px; right:14px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.3); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:100001;">&#x2715;</button>
+    <button type="button" id="fsPrevBtn" onclick="navigateFullscreen(-1)" aria-label="Previous image"
+      style="display:none; position:fixed; left:12px; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:1px solid rgba(255,255,255,0.3); font-size:20px; cursor:pointer; align-items:center; justify-content:center; z-index:100001;">❮</button>
+    <div id="fsMediaWrap" style="max-width:96vw; max-height:88dvh; display:flex; align-items:center; justify-content:center;"></div>
+    <button type="button" id="fsNextBtn" onclick="navigateFullscreen(1)" aria-label="Next image"
+      style="display:none; position:fixed; right:12px; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:1px solid rgba(255,255,255,0.3); font-size:20px; cursor:pointer; align-items:center; justify-content:center; z-index:100001;">❯</button>
+    <div id="fsCounter" style="display:none; position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.72); color:#fff; padding:4px 14px; border-radius:50px; font-size:12px; font-weight:600; letter-spacing:1px; z-index:100001;"></div>
+  </div>
+
+  <!-- Direct Buy Modal -->
+  <div class="overlay" id="directBuyModal" onclick="if(event.target===this)closeDirectBuy()">
+    <div class="dialog-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Order via WhatsApp</h3>
+        <button type="button" onclick="closeDirectBuy()" style="background:none;border:none;color:var(--cream);font-size:20px;cursor:pointer;">&#x2715;</button>
+      </div>
+      <div id="dbSummary" style="font-size:14px; color:var(--caramel); margin-bottom:14px;"></div>
+      <form onsubmit="submitDirectBuy(event)">
+        <div class="field">
+          <label>Customer Name *</label>
+          <input type="text" id="dbName" required placeholder="Your full name">
+        </div>
+        <div class="field">
+          <label>Contact Number (10 digits) *</label>
+          <input type="tel" id="dbPhone" required placeholder="10-digit mobile number">
+        </div>
+        <div class="field">
+          <label>Delivery Address *</label>
+          <textarea id="dbAddress" rows="2" required placeholder="Full delivery address with PIN"></textarea>
+        </div>
+        <div class="cta-row" style="margin-top:16px;">
+          <button type="button" class="btn ghost" onclick="closeDirectBuy()">Cancel</button>
+          <button type="submit" class="btn">Proceed on WhatsApp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="overlay" id="cartModal" onclick="if(event.target===this)closeCart()">
+    <div class="dialog-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Your Cart</h3>
+        <button type="button" onclick="closeCart()" style="background:none;border:none;color:var(--cream);font-size:20px;cursor:pointer;">&#x2715;</button>
+      </div>
+      <div id="cartItemsWrap"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-db.js"></script>
+
+  <script>
+    const STORE_KEY = 'vl_products';
+    const CART_KEY = 'vl_cart_v1';
+    const CUSTOMER_KEY = 'vl_customer_info';
+    const WA_PHONE = '919884208336';
+
+    let currentProduct = null;
+    let mediaList = [];
+    let mediaIdx = 0;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function getProductCode(p) {
+      if (!p) return 'VL-001';
+      return p.code || ('VL-' + (p.id ? String(p.id).slice(-4) : '001'));
+    }
+
+    function isVideoItem(item) {
+      if (!item) return false;
+      if (typeof item === 'object' && item.type === 'video') return true;
+      const u = (typeof item === 'object' ? (item.url || '') : String(item)).split('?')[0].toLowerCase().trim();
+      const fn = (typeof item === 'object' ? (item.filename || '') : '').toLowerCase().trim();
+      return u.endsWith('.mp4') || u.startsWith('data:video/mp4') || fn.endsWith('.mp4');
+    }
+
+    function is3dItem(item) {
+      if (!item || isVideoItem(item)) return false;
+      if (typeof item === 'object') {
+        if (item.type === '3d') {
+          const u = String(item.url || '').split('?')[0].toLowerCase().trim();
+          const fn = String(item.filename || '').toLowerCase().trim();
+          if (fn && !fn.endsWith('.html') && !fn.endsWith('.htm')) return false;
+          if (u && !u.startsWith('data:text/html') && !u.endsWith('.html') && !u.endsWith('.htm')) return false;
+          return true;
+        }
+        return false;
+      }
+      if (typeof item === 'string') {
+        const clean = item.split('?')[0].toLowerCase().trim();
+        return clean.endsWith('.html') || clean.endsWith('.htm') || clean.startsWith('data:text/html');
+      }
+      return false;
+    }
+
+    function getItemUrl(item) {
+      if (!item) return '';
+      if (typeof item === 'object') return item.url || '';
+      return String(item);
+    }
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveCart(c) {
+      localStorage.setItem(CART_KEY, JSON.stringify(c));
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const total = getCart().reduce((s, item) => s + (item.qty || 1), 0);
+      const el = document.getElementById('cartCount');
+      if (el) el.textContent = total;
+    }
+
+    function cartHas(id) {
+      return getCart().some(i => String(i.id) === String(id));
+    }
+
+    function addToCart(p) {
+      const c = getCart();
+      const ex = c.find(i => String(i.id) === String(p.id));
+      if (ex) {
+        ex.qty = (ex.qty || 1) + 1;
+      } else {
+        c.push({
+          id: String(p.id),
+          code: getProductCode(p),
+          name: p.name,
+          price: parseFloat(p.price) || 0,
+          image: getItemUrl((p.images && p.images[0]) || p.image || ''),
+          qty: 1
+        });
+      }
+      saveCart(c);
+      const btn = document.getElementById('prodAddCart');
+      if (btn) btn.textContent = '✓ Added to Cart';
+      toast('Added to cart');
+    }
+
+    function generateOrderNumber(phone) {
+      const digits = String(phone || '').replace(/\D/g, '').slice(-10).padStart(10, '0');
+      const now = new Date();
+      const p = n => String(n).padStart(2, '0');
+      const dt = String(now.getFullYear()).slice(-2) + p(now.getMonth() + 1) + p(now.getDate()) + p(now.getHours()) + p(now.getMinutes());
+      return digits + dt;
+    }
+
+    function renderMedia() {
+      const stage = document.getElementById('prodMediaStage');
+      const prevBtn = document.getElementById('prodPrev');
+      const nextBtn = document.getElementById('prodNext');
+      const counter = document.getElementById('prodCounter');
+      const thumbs = document.getElementById('prodThumbs');
+      if (!stage || !mediaList.length) return;
+
+      const slide = mediaList[mediaIdx];
+      const src = getItemUrl(slide);
+      const is3d = is3dItem(slide);
+      const isVid = isVideoItem(slide);
+
+      if (is3d) {
+        stage.innerHTML = `<div style="position:relative;width:100%;height:100%;background:#1c1d13;">
+          <iframe src="${src}" title="3D Interactive Viewer" allow="camera; gyroscope; accelerometer; xr-spatial-tracking; fullscreen" allowfullscreen></iframe>
+          <div style="position:absolute;top:12px;left:12px;background:rgba(30,32,20,0.88);border:1px solid rgba(204,169,117,0.4);color:var(--caramel);padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;pointer-events:none;">🧊 3D VIEW (INTERACTIVE)</div>
+          <button type="button" onclick="openFullscreenMedia()" style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.72);color:var(--cream);border:1px solid rgba(204,169,117,0.3);padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;">Open Fullscreen ↗</button>
+        </div>`;
+      } else if (isVid) {
+        stage.innerHTML = `<video src="${src}" autoplay muted loop playsinline controls style="background:#000;"></video>`;
+      } else {
+        stage.innerHTML = `<img src="${src}" alt="${currentProduct ? currentProduct.name : 'Product'}" onclick="openFullscreenMedia()" title="Click to view fullscreen" style="cursor:zoom-in;">`;
+      }
+
+      const multi = mediaList.length > 1;
+      if (prevBtn) prevBtn.style.display = multi ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = multi ? 'flex' : 'none';
+      if (counter) {
+        counter.style.display = multi ? 'block' : 'none';
+        counter.textContent = is3d ? `${mediaIdx + 1} / ${mediaList.length} (3D View)` : `${mediaIdx + 1} / ${mediaList.length}`;
+      }
+
+      if (thumbs) {
+        if (multi) {
+          thumbs.style.display = 'flex';
+          thumbs.innerHTML = mediaList.map((item, idx) => {
+            const active = idx === mediaIdx;
+            const u = getItemUrl(item);
+            if (is3dItem(item)) {
+              return `<div onclick="setMediaIdx(${idx})" style="width:56px;height:56px;border-radius:8px;cursor:pointer;flex-shrink:0;border:2px solid ${active ? 'var(--caramel)' : 'rgba(255,253,240,0.15)'};background:#1e2014;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:var(--caramel);font-weight:700;"><span>🧊</span><span>3D</span></div>`;
+            }
+            if (isVideoItem(item)) {
+              return `<div onclick="setMediaIdx(${idx})" style="position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;cursor:pointer;flex-shrink:0;border:2px solid ${active ? 'var(--caramel)' : 'rgba(255,253,240,0.15)'};background:#000;"><video src="${u}" muted playsinline style="width:100%;height:100%;object-fit:cover;"></video><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);color:#fff;font-size:14px;">▶</span></div>`;
+            }
+            return `<div onclick="setMediaIdx(${idx})" style="width:56px;height:56px;border-radius:8px;overflow:hidden;cursor:pointer;flex-shrink:0;border:2px solid ${active ? 'var(--caramel)' : 'rgba(255,253,240,0.15)'};opacity:${active ? 1 : 0.65};"><img src="${u}" alt="Thumb ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`;
+          }).join('');
+        } else {
+          thumbs.style.display = 'none';
+        }
+      }
+    }
+
+    function navMedia(dir) {
+      if (!mediaList.length) return;
+      mediaIdx = (mediaIdx + dir + mediaList.length) % mediaList.length;
+      renderMedia();
+    }
+
+    function setMediaIdx(i) {
+      mediaIdx = i;
+      renderMedia();
+    }
+
+    function renderFullscreenMedia() {
+      const wrap = document.getElementById('fsMediaWrap');
+      const prevBtn = document.getElementById('fsPrevBtn');
+      const nextBtn = document.getElementById('fsNextBtn');
+      const counter = document.getElementById('fsCounter');
+      if (!wrap || !mediaList.length) return;
+      const slide = mediaList[mediaIdx];
+      const src = getItemUrl(slide);
+      if (is3dItem(slide)) {
+        wrap.innerHTML = `<iframe src="${src}" title="3D Viewer" style="width:92vw;height:84dvh;border:none;border-radius:10px;background:#1c1d13;" allow="camera; gyroscope; accelerometer; xr-spatial-tracking; fullscreen" allowfullscreen></iframe>`;
+      } else if (isVideoItem(slide)) {
+        wrap.innerHTML = `<video src="${src}" autoplay muted loop playsinline controls style="max-width:96vw;max-height:86dvh;border-radius:8px;background:#000;"></video>`;
+      } else {
+        wrap.innerHTML = `<img src="${src}" alt="Fullscreen Image" style="max-width:96vw;max-height:88dvh;object-fit:contain;border-radius:8px;display:block;">`;
+      }
+      const multi = mediaList.length > 1;
+      if (prevBtn) prevBtn.style.display = multi ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = multi ? 'flex' : 'none';
+      if (counter) {
+        counter.style.display = multi ? 'block' : 'none';
+        counter.textContent = `${mediaIdx + 1} / ${mediaList.length}`;
+      }
+    }
+
+    function openFullscreenMedia() {
+      const lb = document.getElementById('fullscreenLightbox');
+      if (!lb || !mediaList.length) return;
+      renderFullscreenMedia();
+      lb.style.display = 'flex';
+    }
+
+    function closeFullscreenMedia() {
+      const lb = document.getElementById('fullscreenLightbox');
+      const wrap = document.getElementById('fsMediaWrap');
+      if (lb) lb.style.display = 'none';
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    function navigateFullscreen(dir) {
+      if (!mediaList.length) return;
+      mediaIdx = (mediaIdx + dir + mediaList.length) % mediaList.length;
+      renderMedia();
+      renderFullscreenMedia();
+    }
+
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('fullscreenLightbox');
+      if (!lb || lb.style.display !== 'flex') return;
+      if (e.key === 'Escape') closeFullscreenMedia();
+      else if (e.key === 'ArrowLeft') navigateFullscreen(-1);
+      else if (e.key === 'ArrowRight') navigateFullscreen(1);
+    });
+
+    (function initSwipe() {
+      const lb = document.getElementById('fullscreenLightbox');
+      if (!lb) return;
+      let sx = 0, sy = 0;
+      lb.addEventListener('touchstart', e => { if (e.touches && e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+      lb.addEventListener('touchend', e => {
+        if (e.changedTouches && e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) navigateFullscreen(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
+    function copyProductLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => toast('Product link copied!')).catch(() => prompt('Copy product link:', url));
+      } else {
+        prompt('Copy product link:', url);
+      }
+    }
+
+    function openDirectBuy() {
+      if (!currentProduct) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}');
+        if (saved.name) document.getElementById('dbName').value = saved.name;
+        if (saved.phone) document.getElementById('dbPhone').value = saved.phone;
+        if (saved.address) document.getElementById('dbAddress').value = saved.address;
+      } catch {}
+      const priceVal = parseFloat(currentProduct.price) || 0;
+      document.getElementById('dbSummary').textContent = `${currentProduct.name} — ₹${priceVal.toLocaleString('en-IN')}`;
+      document.getElementById('directBuyModal').classList.add('open');
+    }
+
+    function closeDirectBuy() {
+      document.getElementById('directBuyModal').classList.remove('open');
+    }
+
+    function submitDirectBuy(e) {
+      e.preventDefault();
+      if (!currentProduct) return;
+      const name = document.getElementById('dbName').value.trim();
+      const phone = document.getElementById('dbPhone').value.trim();
+      const address = document.getElementById('dbAddress').value.trim();
+      if (!name || !phone || !address) return;
+      localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name, phone, address }));
+      const code = getProductCode(currentProduct);
+      const priceVal = parseFloat(currentProduct.price) || 0;
+      const orderNo = generateOrderNumber(phone);
+      const message = [
+        `🌿 *DIRECT ORDER — VANYA LIVING* 🌿`,
+        ``,
+        `*Customer Details:*`,
+        `• Customer Name: ${name}`,
+        `• Contact Number: ${phone}`,
+        `• Delivery Address: ${address}`,
+        ``,
+        `*Product Ordered:*`,
+        `• Product Name: ${currentProduct.name}`,
+        `• Product Code: ${code}`,
+        `• Price: ₹${priceVal.toLocaleString('en-IN')}`,
+        ``,
+        `Order No. #${orderNo}`,
+        ``,
+        `Please confirm order availability and dispatch schedule. Thank you!`
+      ].join('\n');
+      window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`, '_blank');
+      closeDirectBuy();
+    }
+
+    function openCart() {
+      const wrap = document.getElementById('cartItemsWrap');
+      const items = getCart();
+      if (!items.length) {
+        wrap.innerHTML = '<p style="color:var(--lichen);">Your cart is empty.</p><a class="btn" href="index.html#shop">Browse Products</a>';
+      } else {
+        const total = items.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
+        wrap.innerHTML = items.map(i => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,253,240,0.1);">
+            <div><strong>${i.name}</strong><div style="font-size:12px;color:var(--lichen);">Qty: ${i.qty} × ₹${Number(i.price || 0).toLocaleString('en-IN')}</div></div>
+            <div>₹${Number((i.price || 0) * (i.qty || 1)).toLocaleString('en-IN')}</div>
+          </div>
+        `).join('') + `<div style="display:flex;justify-content:space-between;font-weight:700;margin:14px 0;color:var(--caramel);"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div><a class="btn" style="width:100%;" href="index.html#shop">Checkout on Storefront</a>`;
+      }
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').classList.remove('open');
+    }
+
+    function renderProductPage(p) {
+      const root = document.getElementById('productRoot');
+      if (!p) {
+        root.innerHTML = `
+          <div class="status-box">
+            <h2 style="font:400 28px var(--serif); margin:0 0 10px;">Product Not Found</h2>
+            <p style="color:var(--lichen); margin:0 0 22px;">This product link may be invalid or the product is no longer available.</p>
+            <a class="btn" href="index.html#shop">← Back to All Products</a>
+          </div>`;
+        return;
+      }
+
+      currentProduct = p;
+      document.title = `${p.name} — Vanya Living`;
+
+      let rawList = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image ? [p.image] : []);
+      let model3d = p.model3d || (rawList.find(x => is3dItem(x)) ? getItemUrl(rawList.find(x => is3dItem(x))) : null);
+      const normalMedia = rawList.filter(x => !is3dItem(x));
+      if (model3d) normalMedia.push({ type: '3d', url: model3d });
+      mediaList = normalMedia;
+      mediaIdx = 0;
+
+      const priceVal = parseFloat(p.price) || 0;
+      const metaItems = [];
+      if (p.dimensions) metaItems.push({ label: 'Dimensions (cm)', val: p.dimensions });
+      if (p.weight) metaItems.push({ label: 'Weight', val: p.weight + ' kg' });
+      if (p.care) metaItems.push({ label: 'Care', val: p.care, full: true });
+
+      root.innerHTML = `
+        <div class="product-layout">
+          <div>
+            <div style="position:relative;">
+              <div class="media-stage" id="prodMediaStage"></div>
+              <button type="button" class="nav-btn prev" id="prodPrev" onclick="navMedia(-1)" aria-label="Previous">❮</button>
+              <button type="button" class="nav-btn next" id="prodNext" onclick="navMedia(1)" aria-label="Next">❯</button>
+              <div class="media-counter" id="prodCounter"></div>
+            </div>
+            <div class="thumbs-row" id="prodThumbs"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:center;">
+            <p class="prod-category">${(p.category || 'Collection').toUpperCase()}</p>
+            <h1 class="prod-title">${p.name}</h1>
+            <p class="prod-desc">${p.description || 'Thoughtfully crafted with natural, reclaimed materials. Each piece is made to honour the forest and age gracefully in your home.'}</p>
+            <div class="prod-price-row">
+              <span class="prod-price">${priceVal ? ('₹' + priceVal.toLocaleString('en-IN')) : ''}</span>
+              ${p.material ? `<span class="prod-material">• ${p.material}</span>` : ''}
+            </div>
+            ${metaItems.length ? `<div class="prod-meta">${metaItems.map(m => `<div class="meta-item${m.full ? ' full' : ''}">${m.label}<strong>${m.val}</strong></div>`).join('')}</div>` : ''}
+            <div class="cta-row">
+              <button type="button" class="btn" id="prodAddCart" onclick="addToCart(currentProduct)">${cartHas(p.id) ? '✓ Added to Cart' : 'Add to Cart'}</button>
+              <button type="button" class="btn ghost" onclick="openDirectBuy()">Buy Now</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderMedia();
+    }
+
+    function findMatchingProduct(list) {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get('id');
+      const codeParam = params.get('code');
+      if (!Array.isArray(list) || !list.length) return null;
+      if (idParam) {
+        const byId = list.find(p => String(p.id) === String(idParam));
+        if (byId) return byId;
+      }
+      if (codeParam) {
+        const byCode = list.find(p => getProductCode(p).toLowerCase() === codeParam.toLowerCase());
+        if (byCode) return byCode;
+      }
+      return null;
+    }
+
+    (async function boot() {
+      updateCartBadge();
+      let localList = [];
+      try { localList = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch {}
+      const localMatch = findMatchingProduct(localList);
+      if (localMatch) renderProductPage(localMatch);
+
+      if (window.vanyaDB) {
+        try {
+          const prods = await window.vanyaDB.getProducts();
+          const match = findMatchingProduct(prods);
+          renderProductPage(match);
+        } catch (e) {
+          console.error('Firestore load error:', e);
+          if (!localMatch) renderProductPage(null);
+        }
+        window.vanyaDB.subscribe(prods => {
+          const match = findMatchingProduct(prods);
+          if (match) renderProductPage(match);
+        });
+      } else if (!localMatch) {
+        renderProductPage(null);
+      }
+    })();
+  </script>
+</body>
+
+</html>

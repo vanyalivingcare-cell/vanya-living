@@ -1673,11 +1673,22 @@
           + (p.description ? '<div class="prod-desc">' + p.description + '</div>' : '')
           + '<div class="prod-actions">'
             + '<button class="btn sm" onclick="editProduct(\'' + safeId + '\')">Edit</button>'
+            + '<a class="btn sm ghost" href="product.html?id=' + encodeURIComponent(safeId) + '" target="_blank" style="text-decoration:none;" title="Open separate product page">↗ Page</a>'
+            + '<button class="btn sm ghost" onclick="copyProdLink(\'' + safeId + '\')" title="Copy product page link">🔗 Link</button>'
             + '<button class="btn sm ghost" onclick="addToSalesOrder(\'' + safeId + '\')" title="Add to Sales Order">+ Sales Order</button>'
             + '<button class="btn sm danger" onclick="confirmDelete(\'' + safeId + '\', \'' + safeName + '\')">Delete</button>'
           + '</div>'
           + '</div>';
       }).join('');
+    }
+
+    function copyProdLink(id) {
+      var u = new URL('product.html?id=' + encodeURIComponent(id), window.location.href).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(u).then(function() { toast('Product link copied!'); }).catch(function() { prompt('Copy product link:', u); });
+      } else {
+        prompt('Copy product link:', u);
+      }
     }
 
     // ── Edit ──
